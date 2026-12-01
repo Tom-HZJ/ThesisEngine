@@ -36,3 +36,8 @@ V2.1 实际存在三个自建 Skill：thesis-orchestrator、thesis-review、thes
 
 ## 原案例技术基线与限制
 原完整样例使用 Python、Biopython、NumPy、Pandas、SciPy、Matplotlib、python-docx、PyMuPDF、LibreOffice。分析和排版脚本包含课题专用常量、数据路径及预期值；必须适配，不能称为通用引擎。原始报告留在离线归档，历史结果见 baseline/SNAPSHOT.json。未完成 Codex 原生加载、独立多 Agent 调度、跨学科泛化、独立专家盲审、4–5万字测试和正式院校合规验收。通用模板不继承原案例测试成绩。
+
+## v0.3.1-dev 可执行子集
+- engine/evidence.py：严格结构契约，段落与批准记录及源文件绑定。审查指纹不认证身份、不推断语义；不得用程序通过代替真实来源审查。
+- engine/layout.py：有限纯文本 A4 排版，TOC/PAGEREF 域、真实 PDF、目录与 PDF 书签检查。失败不交付，不覆盖既有版本。
+- docs/ENGINE_GUIDE.md：输入合同和限制。原案例的图表与计算能力仍需提取，不宣称当前通用子集复现原完整案例。

@@ -20,8 +20,12 @@ def initialize(destination: Path, repo: Path = REPO) -> Path:
         stage = Path(temp) / 'project'
         shutil.copytree(repo / 'templates/project', stage)
         shutil.copytree(repo / '.agents/skills', stage / '.agents/skills')
+        shutil.copytree(repo / 'engine', stage / 'engine', ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+        shutil.copy2(repo / 'requirements.txt', stage / 'requirements.txt')
+        shutil.copy2(repo / 'docs/ENGINE_GUIDE.md', stage / 'ENGINE_GUIDE.md')
         for name in ('ARCHITECTURE.md', 'START_CODEX.md'):
             shutil.copy2(repo / name, stage / name)
+        # mkdir is exclusive even if another process creates the target after our check.
         destination.mkdir(exist_ok=False)
         try:
             shutil.copytree(stage, destination, dirs_exist_ok=True)

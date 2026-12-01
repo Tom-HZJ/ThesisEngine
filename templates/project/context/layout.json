@@ -1,0 +1,14 @@
+{
+  "title": "",
+  "style": {
+    "font": "Noto Serif CJK SC",
+    "heading_font": "Noto Sans CJK SC",
+    "western_font": "Times New Roman",
+    "body_pt": 12,
+    "line_pt": 20,
+    "top_cm": 3,
+    "bottom_cm": 2.5,
+    "left_cm": 2.6,
+    "right_cm": 2.6
+  }
+}

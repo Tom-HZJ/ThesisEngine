@@ -17,6 +17,17 @@ class InitTests(unittest.TestCase):
                 self.assertEqual(len(list(csv.reader(f))),1)
             self.assertFalse((out/'baseline').exists())
             self.assertFalse(list(out.rglob('*.docx')))
+    def test_engine_installed(self):
+        from engine.evidence import FIELDS
+        with tempfile.TemporaryDirectory() as tmp:
+            out = initialize(Path(tmp) / 'project')
+            for name in ('engine/evidence.py','engine/layout.py','requirements.txt','ENGINE_GUIDE.md','context/layout.json','context/abstract_zh.md','context/abstract_en.md'):
+                self.assertTrue((out/name).is_file(), name)
+            for name in ('engine/evidence.py','engine/layout.py'):
+                self.assertEqual((out/name).read_bytes(), (REPO/name).read_bytes())
+            with (out/'literature/evidence.csv').open(encoding='utf-8',newline='') as f:
+                self.assertEqual(next(csv.reader(f)),FIELDS)
+            self.assertFalse((out/'engine/__pycache__').exists())
     def test_no_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)/'existing'; out.mkdir(); marker=out/'keep.txt'; marker.write_text('keep')

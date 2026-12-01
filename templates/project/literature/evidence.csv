@@ -1,1 +1,1 @@
-claim_id,chapter,source,locator,status,scope,allowed_claim,prohibited_extension
+claim_id,chapter,source,locator,status,scope,allowed_claim,prohibited_extension,kind,reviewer,reviewed_sha256,source_sha256
