@@ -1,0 +1,19 @@
+# 默认不追踪个人研究资料；不要未经审查推送整个工作区。
+.env
+.env.*
+__pycache__/
+.venv/
+chapters/*
+!chapters/README.md
+context/*
+literature/*
+data/**
+figures/**
+output/**
+review/**
+*.pdf
+*.docx
+*.xlsx
+*.csv
+*.fasta
+*.zip

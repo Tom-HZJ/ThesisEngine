@@ -1,0 +1,23 @@
+{
+  "baseline": "V2.1",
+  "archives": [
+    {
+      "file": "thesis_engine_v2_1_architecture.zip",
+      "sha256": "ff23056907e5bd7997e8ad6d96505334a9fd7246b8ae347ea93d3912dd750df8"
+    },
+    {
+      "file": "cavefish_thesis_v2_1.zip",
+      "sha256": "3f55d54b3754d166b0b212c78d4b188a7b1eb0ae7735dee4cf6b9c8373f6af93"
+    }
+  ],
+  "archive_manifest_verification": {
+    "architecture": "34/34",
+    "case": "51/51"
+  },
+  "historical_case_tests": {
+    "scientific_fixtures": "21/21",
+    "layout": "16/16",
+    "toc": "58/58"
+  },
+  "scope": "Historical case only; raw case and reports retained offline."
+}
