@@ -1,0 +1,131 @@
+[
+  {
+    "id": "liu2022",
+    "type": "article-journal",
+    "title": "Surface warming in global cities is substantially more rapid than in rural background areas",
+    "author": [
+      {
+        "family": "Liu",
+        "given": "Zihan"
+      },
+      {
+        "family": "Zhan",
+        "given": "Wenfeng"
+      },
+      {
+        "family": "Bechtel",
+        "given": "Benjamin"
+      },
+      {
+        "family": "Voogt",
+        "given": "James"
+      },
+      {
+        "family": "Lai",
+        "given": "Jiameng"
+      },
+      {
+        "family": "Chakraborty",
+        "given": "Tirthankar"
+      },
+      {
+        "family": "Wang",
+        "given": "Zhi-Hua"
+      },
+      {
+        "family": "Li",
+        "given": "Manchun"
+      },
+      {
+        "family": "Huang",
+        "given": "Fan"
+      },
+      {
+        "family": "Lee",
+        "given": "Xuhui"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "container-title": "Communications Earth & Environment",
+    "volume": "3",
+    "page": "219",
+    "DOI": "10.1038/s43247-022-00539-x",
+    "language": "en"
+  },
+  {
+    "id": "zargari2024",
+    "type": "article-journal",
+    "title": "Climatic comparison of surface urban heat island using satellite remote sensing in Tehran and suburbs",
+    "author": [
+      {
+        "family": "Zargari",
+        "given": "Motahhareh"
+      },
+      {
+        "family": "Mofidi",
+        "given": "Abbas"
+      },
+      {
+        "family": "Entezari",
+        "given": "Alireza"
+      },
+      {
+        "family": "Baaghideh",
+        "given": "Mohammad"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "container-title": "Scientific Reports",
+    "volume": "14",
+    "page": "643",
+    "DOI": "10.1038/s41598-023-50757-2",
+    "language": "en"
+  },
+  {
+    "id": "zargari2024correction",
+    "type": "article-journal",
+    "title": "Author Correction: Climatic comparison of surface urban heat island using satellite remote sensing in Tehran and suburbs",
+    "author": [
+      {
+        "family": "Zargari",
+        "given": "Motahhareh"
+      },
+      {
+        "family": "Mofidi",
+        "given": "Abbas"
+      },
+      {
+        "family": "Entezari",
+        "given": "Alireza"
+      },
+      {
+        "family": "Baaghideh",
+        "given": "Mohammad"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "container-title": "Scientific Reports",
+    "volume": "14",
+    "page": "5282",
+    "DOI": "10.1038/s41598-024-55490-y",
+    "language": "en"
+  }
+]

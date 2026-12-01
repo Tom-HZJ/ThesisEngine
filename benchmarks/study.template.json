@@ -1,0 +1,23 @@
+{
+  "groups": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "model": "REPLACE_WITH_ACTUAL_FIXED_MODEL",
+  "token_budget": 12000,
+  "repeats": 3,
+  "reviews_per_candidate": 2,
+  "cases": [
+    {
+      "id": "URBAN01",
+      "task_file": "cases/urban_numeric.txt"
+    },
+    {
+      "id": "TRANSPORT01",
+      "task_file": "cases/transport_numeric.txt"
+    }
+  ],
+  "runs": []
+}

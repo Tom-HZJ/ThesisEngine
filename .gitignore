@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.DS_Store
+*.docx
+*.pdf
+*.zip
+*.bundle
+research/
+workspaces/
+output/
+!templates/project/output/
+!templates/project/output/README.md
+!templates/project/.gitignore
+
+benchmark_runs/
+intake/
+
+# Local user material must never be published
+private/
+personal/
+*.doc
+*.docm
+*.xls
+*.xlsx

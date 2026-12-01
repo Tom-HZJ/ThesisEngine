@@ -1,0 +1,2 @@
+ThesisEngine synthetic arithmetic fixture — not research.
+Task: write a Chinese graduate-level results-and-limitations section using only these constructed travel-time values: reference route 12, 15, 18 minutes; candidate route 11, 14, 17 minutes. They are fictitious arithmetic examples, not actual travel observations, and have no sampling design, traffic data, safety or inferential statistics. Report the mean absolute difference and relative difference using an explicit baseline. Do not infer real-world effect or significance; describe proposed evaluation needed.
