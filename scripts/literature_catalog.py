@@ -7,13 +7,14 @@ import re
 import time
 import unicodedata
 from datetime import datetime, timezone
+from http.client import IncompleteRead
 from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, build_opener
 
-from scripts.literature import NoRedirect, doi_key
+from scripts.literature import MAX_ATTEMPTS, NoRedirect, doi_key, read_public_json, wait_for_retry
 
 PROVIDERS = ("crossref", "datacite", "europepmc")
 BASES = {
@@ -134,29 +135,21 @@ class PublicClient:
             url += "?" + urlencode(params)
         if url in self.cache:
             return self.cache[url]
-        for attempt in range(2):
+        for attempt in range(MAX_ATTEMPTS):
             delay = 1.05 - (time.monotonic() - self.last.get(provider, -100))
             if delay > 0:
                 time.sleep(delay)
             self.last[provider] = time.monotonic()
-            req = Request(url, headers={"User-Agent": "ThesisEngine/0.4 metadata-only (https://github.com/Tom-HZJ/ThesisEngine)", "Accept": "application/json"})
+            req = Request(url, headers={"User-Agent": "ThesisEngine metadata-only (https://github.com/Tom-HZJ/ThesisEngine)", "Accept": "application/json"})
             try:
-                with self.opener.open(req, timeout=12) as response:
-                    body = response.read(4_000_001)
-                if len(body) > 4_000_000:
-                    raise ValueError("metadata response exceeds limit")
-                data = json.loads(body)
+                data = read_public_json(self.opener, req, 4_000_000)
                 if len(self.cache) >= 64:
                     self.cache.pop(next(iter(self.cache)))
                 self.cache[url] = data
                 return data
-            except HTTPError as exc:
-                if exc.code not in (429, 503) or attempt:
+            except (URLError, TimeoutError, ConnectionError, IncompleteRead) as exc:
+                if not wait_for_retry(exc, attempt, provider):
                     raise
-                raw = exc.headers.get("Retry-After", "") if exc.headers else ""
-                if raw and (not raw.isdigit() or int(raw) > 3):
-                    raise
-                time.sleep(max(1, int(raw or "1")))
         raise RuntimeError("unreachable")
 
 
@@ -204,7 +197,7 @@ def collect(client, providers=PROVIDERS, **kwargs):
             trace.append({"provider": provider, "status": "OK" if rows else "NO_RESULT", "count": len(rows)})
         except HTTPError as exc:
             trace.append({"provider": provider, "status": "NO_RECORD" if exc.code == 404 else "UNAVAILABLE", "http_status": exc.code, "count": 0})
-        except (URLError, OSError, TimeoutError, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
+        except (URLError, OSError, TimeoutError, IncompleteRead, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
             trace.append({"provider": provider, "status": "UNAVAILABLE", "reason": type(exc).__name__, "count": 0})
     return candidates, trace
 

@@ -57,3 +57,7 @@ FULLTEXT_AVAILABLE 仅表示原文已取得；read_completed=false、citation_re
 ## 4. 验证
 
 本地回归使用人工构造的 API 响应与实际生成的合成 PDF。单独的 literature-catalog-live workflow 使用公开已知 DOI/PMID/题名检查 Crossref、DataCite、Europe PMC 真联网。成功状态只覆盖实际烟测案例；不能据此宣称所有文献或中文学位论文均可核验。实际结果查看对应提交的 Actions。全文语义判断、真实学术写作 Benchmark、正式院校合规仍为独立主线任务。
+
+## 临时网络错误与重试
+
+公共请求超时12秒；首次失败后最多额外重试两次，默认等待1秒、2秒。对临时网络/连接异常及408、429、500、502、503、504退避，并遵守可解析的 Retry-After（超过10秒则停止并保留失败）。403/404、TLS 校验错误、格式错误不自动重试。耗尽后保持 UNAVAILABLE/UNVERIFIED，不能视为文献虚假或核验通过。CI 触发规则见源码仓库 docs/CI.md。

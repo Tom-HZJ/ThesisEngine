@@ -2,18 +2,30 @@ name: Live public metadata catalog
 on:
   workflow_dispatch:
   push:
+    branches: [main, 'work/**']
     paths:
       - '.github/workflows/literature-catalog-live.yml'
+      - 'scripts/literature.py'
+      - 'scripts/literature_smoke.py'
       - 'scripts/literature_catalog.py'
       - 'scripts/literature_catalog_smoke.py'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   catalog:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m scripts.literature_catalog_smoke
+      - name: Multi-provider live checks
+        run: python -m scripts.literature_catalog_smoke
+      - name: Legacy Crossref compatibility
+        run: python -m scripts.literature_smoke

@@ -49,7 +49,7 @@ python -m scripts.bibliography literature/references.csl.json review/bibliograph
 python -m unittest discover -s tests -v
 ```
 
-真实回归结果按当前 Git 提交在 [Actions](https://github.com/Tom-HZJ/ThesisEngine/actions) 查看。软件回归使用独立合成夹具和公开题录，写作测试仅使用单独选定的公开资料，不使用用户的私人论文。独立 Codex 多组写作、评审、复杂图表公式脚注及各校正式格式仍待验证。历史工程数据不能当作本提交的学术验收。
+日常开发分支使用 `work/**`；CI 规则及临时网络故障处理见 [CI 指南](docs/CI.md)。真实回归结果按当前 Git 提交在 [Actions](https://github.com/Tom-HZJ/ThesisEngine/actions) 查看。软件回归使用独立合成夹具和公开题录，写作测试仅使用单独选定的公开资料，不使用用户的私人论文。独立 Codex 多组写作、评审、复杂图表公式脚注及各校正式格式仍待验证。历史工程数据不能当作本提交的学术验收。
 
 ## 开源与隐私
 

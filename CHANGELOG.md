@@ -1,5 +1,10 @@
 # Changelog
 
+## CI stability maintenance
+- Restrict automatic regression to main and work/**, with main-targeted PRs and manual dispatch; restrict live tests by changed paths and cancel obsolete runs.
+- Consolidate legacy Crossref compatibility and the multi-provider smoke workflow without dropping strict live validation.
+- Add bounded transient HTTP/network retries, respect Retry-After and preserve failed verification states.
+
 ## v0.5.2-public-baseline
 - Establish an explicitly licensed AGPL-3.0-or-later public code baseline with third-party notices.
 - Retire previous case materials and historical example records from the public source snapshot. Use only independent published-source urban-climate tasks and synthetic numeric fixtures.

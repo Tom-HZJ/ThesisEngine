@@ -1,10 +1,15 @@
 """Verify DOI metadata against Crossref; never infer citation support."""
 import argparse
 import json
+import logging
+import math
+import ssl
 import re
 import time
 import unicodedata
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from http.client import IncompleteRead
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
@@ -14,6 +19,72 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
+
+
+MAX_ATTEMPTS = 3
+REQUEST_TIMEOUT = 12
+MAX_RETRY_AFTER = 10
+TRANSIENT_HTTP = {408, 429, 500, 502, 503, 504}
+LOG = logging.getLogger(__name__)
+
+
+def retry_delay(exc, attempt):
+    """Return a bounded wait for a transient failure, or None to stop.
+
+    The attempt index is zero based. Never retry a permanent HTTP error,
+    TLS verification error, malformed metadata, or a server-directed wait
+    longer than our request budget. A long Retry-After must not be shortened.
+    """
+    if attempt >= MAX_ATTEMPTS - 1:
+        return None
+    delay = float(2 ** attempt)
+    if isinstance(exc, HTTPError):
+        if exc.code not in TRANSIENT_HTTP:
+            return None
+        raw = (exc.headers.get('Retry-After', '') if exc.headers else '').strip()
+        if raw:
+            try:
+                if raw.isascii() and raw.isdecimal():
+                    wait = int(raw)
+                else:
+                    target = parsedate_to_datetime(raw)
+                    if target.tzinfo is None:
+                        return None
+                    wait = max(0, math.ceil((target - datetime.now(timezone.utc)).total_seconds()))
+            except (ValueError, TypeError, OverflowError):
+                return None
+            if wait > MAX_RETRY_AFTER:
+                return None
+            delay = max(delay, wait)
+        return delay
+    if isinstance(exc, ssl.SSLError):
+        return None
+    if isinstance(exc, URLError):
+        return None if isinstance(exc.reason, ssl.SSLError) else delay
+    if isinstance(exc, (TimeoutError, ConnectionError, IncompleteRead)):
+        return delay
+    return None
+
+
+def read_public_json(opener, request, max_bytes):
+    """One HTTP attempt; parsing failures and oversized responses fail closed."""
+    with opener.open(request, timeout=REQUEST_TIMEOUT) as response:
+        body = response.read(max_bytes + 1)
+    if len(body) > max_bytes:
+        raise ValueError('metadata response exceeds size limit')
+    return json.loads(body)
+
+
+def wait_for_retry(exc, attempt, provider):
+    delay = retry_delay(exc, attempt)
+    if delay is None:
+        return False
+    # Only provider and failure category: no query, DOI, headers or private paths.
+    reason = f'HTTP {exc.code}' if isinstance(exc, HTTPError) else type(exc).__name__
+    LOG.warning('%s temporary failure (%s); retry %d/%d after %.1fs',
+                provider, reason, attempt + 1, MAX_ATTEMPTS - 1, delay)
+    time.sleep(delay)
+    return True
 
 
 def doi_key(value):
@@ -34,16 +105,19 @@ def key(value):
 def fetch_crossref(doi):
     # Only the DOI is sent. Redirects, arbitrary hosts and oversized payloads are refused.
     url = 'https://api.crossref.org/works/' + quote(doi_key(doi), safe='')
-    request = Request(url, headers={'User-Agent': 'ThesisEngine/0.3 metadata verification', 'Accept': 'application/json'})
+    request = Request(url, headers={'User-Agent': 'ThesisEngine metadata verification', 'Accept': 'application/json'})
+    opener = build_opener(NoRedirect())
     try:
-        with build_opener(NoRedirect()).open(request, timeout=12) as response:
-            body = response.read(2_000_001)
-        if len(body) > 2_000_000:
-            raise ValueError('metadata response exceeds size limit')
-        payload = json.loads(body)
-        if payload.get('status') != 'ok' or not isinstance(payload.get('message'), dict):
-            raise ValueError('unexpected Crossref response')
-        return payload['message']
+        for attempt in range(MAX_ATTEMPTS):
+            try:
+                payload = read_public_json(opener, request, 2_000_000)
+                if not isinstance(payload, dict) or payload.get('status') != 'ok' or not isinstance(payload.get('message'), dict):
+                    raise ValueError('unexpected Crossref response')
+                return payload['message']
+            except (URLError, TimeoutError, ConnectionError, IncompleteRead) as exc:
+                if not wait_for_retry(exc, attempt, 'crossref'):
+                    raise
+        raise RuntimeError('unreachable')
     finally:
         time.sleep(0.25)
 
@@ -98,7 +172,7 @@ def verify(refs, fetch=fetch_crossref):
                 row.update(compare(ref, fetch(doi)))
         except HTTPError as exc:
             row.update(status='UNVERIFIED', reason=f'Crossref HTTP {exc.code}')
-        except (URLError, TimeoutError, OSError) as exc:
+        except (URLError, TimeoutError, OSError, IncompleteRead) as exc:
             row.update(status='UNVERIFIED', reason=type(exc).__name__)
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
             row.update(status='INVALID_OR_UNVERIFIED', reason=str(exc))
